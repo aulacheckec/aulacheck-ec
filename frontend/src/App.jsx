@@ -33,10 +33,10 @@ export default function App() {
           {/* 🔒 RUTAS PROTEGIDAS GENERALES (Cualquier usuario autenticado) */}
           <Route element={<ProtectedRoute />}>
             <Route path="/mis-verificaciones" element={<MisVerificaciones />} />
-            <Route path="/nueva-verificacio" element={<NuevaVerificacion />} />
+            <Route path="/nueva-verificacion" element={<NuevaVerificacion />} />
             <Route path="/repositorio-evidencias" element={<RepositorioEvidencias />} />
             <Route path="/perfil" element={<Perfil />} />
-            <Route path="/guia" element={<GuiaVerificacion />} />
+            <Route path="/guia-verificacion" element={<GuiaVerificacion />} />
           </Route>
 
           {/* 🔒 RUTAS EXCLUSIVAS PARA DOCENTE Y ADMINISTRADOR */}

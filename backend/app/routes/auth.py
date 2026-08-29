@@ -5,12 +5,25 @@ import jwt
 import datetime
 import traceback
 import smtplib
+import pytz  # Asegúrate de tener pytz instalado (pip install pytz)
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from bson.objectid import ObjectId
 from app.config import Config
 
 auth_bp = Blueprint('auth', __name__)
+
+# Definimos la zona horaria oficial de Ecuador (Guayaquil/Quito)
+TZ_ECUADOR = pytz.timezone('America/Guayaquil')
+
+def obtener_tiempo_ecuador():
+    """Retorna la fecha/hora actual formateada en hora local de Ecuador."""
+    ahora_ec = datetime.datetime.now(TZ_ECUADOR)
+    return {
+        "fecha": ahora_ec.strftime("%d/%m/%Y"),
+        "hora": ahora_ec.strftime("%H:%M"),
+        "datetime_obj": ahora_ec
+    }
 
 # Helper para envío de correo vía SMTP
 def enviar_correo_smtp(destinatario, token_reset):
@@ -79,21 +92,24 @@ def register():
         salt = bcrypt.gensalt()
         password_hash = bcrypt.hashpw(password_bytes, salt).decode('utf-8')
 
-        # Si el correo contiene 'admin' o se especifica en el body, asigna Administrador
         rol_input = data.get('rol', 'Estudiante')
         rol_usuario = 'Administrador' if rol_input.lower() == 'administrador' else rol_input
 
-        ahora = datetime.datetime.utcnow()
+        # Obtener tiempo real de Ecuador
+        tiempo_ec = obtener_tiempo_ecuador()
 
         nuevo_usuario = {
             "nombres": data.get('nombres', '').strip(),
             "apellidos": data.get('apellidos', '').strip(),
             "correo": correo_clean,
             "passwordHash": password_hash,
+            "password_hash": password_hash,
             "rol": rol_usuario,
             "estadoCuenta": "Activo",
-            "fechaRegistro": ahora,
-            "ultimoAcceso": ahora,
+            "fechaRegistro": tiempo_ec["fecha"],
+            "horaRegistro": tiempo_ec["hora"],
+            "ultimoAccesoFecha": tiempo_ec["fecha"],
+            "ultimoAccesoHora": tiempo_ec["hora"],
             "permisos": {
                 "gestion_usuarios": {"lectura": rol_usuario == "Administrador", "escritura": rol_usuario == "Administrador"},
                 "verificaciones": {"lectura": True, "escritura": True},
@@ -138,19 +154,20 @@ def login():
         if user.get('estadoCuenta') != 'Activo':
             return jsonify({"error": "Su cuenta se encuentra inactiva. Contacte al administrador."}), 403
 
-        if not bcrypt.checkpw(data['password'].encode('utf-8'), user['passwordHash'].encode('utf-8')):
+        stored_hash = user.get('passwordHash') or user.get('password_hash') or user.get('password')
+        
+        if not stored_hash or not bcrypt.checkpw(data['password'].encode('utf-8'), stored_hash.encode('utf-8')):
             return jsonify({"error": "Credenciales inválidas"}), 401
 
-        ahora = datetime.datetime.utcnow()
+        tiempo_ec = obtener_tiempo_ecuador()
 
         db.Usuarios.update_one(
             {"_id": user["_id"]},
-            {"$set": {"ultimoAcceso": ahora}}
+            {"$set": {
+                "ultimoAccesoFecha": tiempo_ec["fecha"],
+                "ultimoAccesoHora": tiempo_ec["hora"]
+            }}
         )
-
-        fecha_reg = user.get("fechaRegistro", ahora)
-        fmt_registro = fecha_reg.strftime("%d/%m/%Y") if isinstance(fecha_reg, datetime.datetime) else str(fecha_reg)
-        fmt_ultimo_acceso = ahora.strftime("%d/%m/%Y %H:%M")
 
         rol_real = user.get("rol", "Estudiante")
 
@@ -158,7 +175,7 @@ def login():
             "user_id": str(user["_id"]),
             "correo": user["correo"],
             "rol": rol_real,
-            "exp": ahora + datetime.timedelta(hours=Config.JWT_EXPIRATION_HOURS)
+            "exp": datetime.datetime.utcnow() + datetime.timedelta(hours=Config.JWT_EXPIRATION_HOURS)
         }
 
         token = jwt.encode(payload, Config.SECRET_KEY, algorithm="HS256")
@@ -172,8 +189,10 @@ def login():
                 "apellidos": user.get("apellidos", ""),
                 "correo": user["correo"],
                 "rol": rol_real,
-                "fechaRegistro": fmt_registro,
-                "ultimoAcceso": fmt_ultimo_acceso
+                "fechaRegistro": user.get("fechaRegistro", tiempo_ec["fecha"]),
+                "horaRegistro": user.get("horaRegistro", tiempo_ec["hora"]),
+                "ultimoAccesoFecha": tiempo_ec["fecha"],
+                "ultimoAccesoHora": tiempo_ec["hora"]
             }
         }), 200
 
@@ -181,6 +200,67 @@ def login():
         print("\n❌ ERROR DETECTADO EN LOGIN:")
         traceback.print_exc()
         return jsonify({"error": f"Error interno en el servidor: {str(e)}"}), 500
+
+
+@auth_bp.route('/change-password', methods=['POST', 'OPTIONS'])
+def change_password():
+    # Respuesta inmediata a la petición Preflight del navegador
+    if request.method == 'OPTIONS':
+        return jsonify({"status": "ok"}), 200
+
+    try:
+        db = get_db()
+        auth_header = request.headers.get('Authorization')
+        if not auth_header or not auth_header.startswith('Bearer '):
+            return jsonify({"error": "Token no provisto o no válido."}), 401
+
+        token = auth_header.split(' ')[1]
+        payload = jwt.decode(token, Config.SECRET_KEY, algorithms=['HS256'])
+        user_id = payload.get('user_id')
+
+        data = request.get_json() or {}
+        current_password = data.get('currentPassword')
+        new_password = data.get('newPassword')
+
+        if not current_password or not new_password:
+            return jsonify({"error": "Debe ingresar la contraseña actual y la nueva contraseña."}), 400
+
+        user = db.Usuarios.find_one({"_id": ObjectId(user_id)})
+        if not user:
+            return jsonify({"error": "Usuario no encontrado en el sistema."}), 404
+
+        # Recuperar el hash de contraseña sin importar la clave en MongoDB
+        stored_hash = user.get('passwordHash') or user.get('password_hash') or user.get('password')
+
+        if not stored_hash:
+            return jsonify({"error": "No se encontró una contraseña registrada."}), 400
+
+        # Validar contraseña actual con bcrypt
+        if not bcrypt.checkpw(current_password.encode('utf-8'), stored_hash.encode('utf-8')):
+            return jsonify({"error": "La contraseña actual es incorrecta."}), 400
+
+        # Hashear la nueva clave
+        new_salt = bcrypt.gensalt()
+        new_password_hash = bcrypt.hashpw(new_password.encode('utf-8'), new_salt).decode('utf-8')
+
+        # Actualizar en MongoDB Atlas
+        db.Usuarios.update_one(
+            {"_id": ObjectId(user_id)},
+            {"$set": {
+                "passwordHash": new_password_hash,
+                "password_hash": new_password_hash,
+                "password": new_password_hash
+            }}
+        )
+
+        return jsonify({"message": "Contraseña actualizada exitosamente."}), 200
+
+    except jwt.ExpiredSignatureError:
+        return jsonify({"error": "Su sesión ha expirado. Inicie sesión nuevamente."}), 401
+    except Exception as e:
+        print("\n❌ ERROR EN CHANGE PASSWORD:")
+        traceback.print_exc()
+        return jsonify({"error": f"Error interno al cambiar contraseña: {str(e)}"}), 500
 
 
 @auth_bp.route('/forgot-password', methods=['POST'])
@@ -251,7 +331,11 @@ def reset_password():
 
         db.Usuarios.update_one(
             {"_id": ObjectId(user_id)},
-            {"$set": {"passwordHash": password_hash}}
+            {"$set": {
+                "passwordHash": password_hash,
+                "password_hash": password_hash,
+                "password": password_hash
+            }}
         )
 
         return jsonify({"message": "Contraseña actualizada exitosamente en MongoDB Atlas"}), 200

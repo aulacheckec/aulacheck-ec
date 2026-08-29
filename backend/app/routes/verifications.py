@@ -21,9 +21,13 @@ def get_user_from_token(req):
         return None
 
 
-# 1. GET: Obtener verificaciones
-@verifications_bp.route('', methods=['GET'])
+# 1. GET / OPTIONS: Obtener verificaciones
+@verifications_bp.route('', methods=['GET', 'OPTIONS'])
 def get_verifications():
+    # Responder con éxito (200) al precotejo CORS (preflight OPTIONS)
+    if request.method == 'OPTIONS':
+        return jsonify({"status": "ok"}), 200
+
     try:
         user = get_user_from_token(request)
         db = get_db()
@@ -49,7 +53,8 @@ def get_verifications():
                 "estado": v.get("estado", "En proceso"),
                 "veredicto_humano": v.get("paso5_veredicto", {}).get("veredicto_final", "Pendiente"),
                 "fecha_creacion": fmt_fecha,
-                "usuario_correo": v.get("usuario_correo", "Estudiante")
+                "usuario_correo": v.get("usuario_correo", "Estudiante"),
+                "evidencias": v.get("paso3_evidencias", [])
             })
 
         return jsonify({"verificaciones": verificaciones}), 200
@@ -60,9 +65,12 @@ def get_verifications():
         return jsonify({"error": f"Error al consultar verificaciones: {str(e)}"}), 500
 
 
-# 2. POST: Iniciar nueva verificación
-@verifications_bp.route('', methods=['POST'])
+# 2. POST / OPTIONS: Iniciar nueva verificación
+@verifications_bp.route('', methods=['POST', 'OPTIONS'])
 def create_verification():
+    if request.method == 'OPTIONS':
+        return jsonify({"status": "ok"}), 200
+
     try:
         user = get_user_from_token(request)
         db = get_db()
@@ -129,9 +137,12 @@ def create_verification():
         return jsonify({"error": f"Error interno al crear verificación: {str(e)}"}), 500
 
 
-# 3. GET: Detalle completo de una verificación por ID
-@verifications_bp.route('/<verif_id>', methods=['GET'])
+# 3. GET / OPTIONS: Detalle completo de una verificación por ID
+@verifications_bp.route('/<verif_id>', methods=['GET', 'OPTIONS'])
 def get_verification_detail(verif_id):
+    if request.method == 'OPTIONS':
+        return jsonify({"status": "ok"}), 200
+
     try:
         db = get_db()
         v = db.verificaciones.find_one({"_id": ObjectId(verif_id)})
@@ -146,9 +157,12 @@ def get_verification_detail(verif_id):
         return jsonify({"error": f"Error al obtener detalle: {str(e)}"}), 500
 
 
-# 4. PUT: Actualizar paso
-@verifications_bp.route('/<verif_id>/paso', methods=['PUT'])
+# 4. PUT / OPTIONS: Actualizar paso
+@verifications_bp.route('/<verif_id>/paso', methods=['PUT', 'OPTIONS'])
 def update_verification_step(verif_id):
+    if request.method == 'OPTIONS':
+        return jsonify({"status": "ok"}), 200
+
     try:
         db = get_db()
         data = request.get_json() or {}
@@ -187,7 +201,6 @@ def update_verification_step(verif_id):
 # 5. POST / OPTIONS: Guardar retroalimentación docente sobre el caso
 @verifications_bp.route('/<verif_id>/feedback', methods=['POST', 'OPTIONS'])
 def add_teacher_feedback(verif_id):
-    # Respuesta rápida para precotejo CORS de navegadores
     if request.method == 'OPTIONS':
         return jsonify({"status": "ok"}), 200
 

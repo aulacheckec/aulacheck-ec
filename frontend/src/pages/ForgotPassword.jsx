@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import api from '../api/axios';
 import { 
-  CheckCircle2, 
   Mail, 
   Lock, 
   Eye, 
@@ -96,7 +95,7 @@ export default function ForgotPassword() {
         password: newPassword
       });
 
-      alert('¡Contraseña actualizada con éxito en MongoDB Atlas!');
+      alert('¡Contraseña actualizada con éxito!');
       navigate('/login');
     } catch (error) {
       setErrorMsg(error.response?.data?.error || 'El enlace ha expirado o es inválido.');
@@ -106,25 +105,27 @@ export default function ForgotPassword() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col justify-between items-center p-6 py-8">
-      <div className="w-full max-w-md my-auto">
-        {/* Logo Superior */}
-        <div className="flex items-center justify-center gap-3 mb-6">
-          <div className="bg-emerald-600 p-3 rounded-2xl text-white shadow-lg">
-            <CheckCircle2 size={32} />
-          </div>
-          <div className="text-left">
-            <h1 className="text-2xl font-bold text-slate-900 leading-none">AulaCheck EC</h1>
-            <p className="text-xs font-medium text-emerald-700 mt-1">Verificación guiada de afirmaciones</p>
-          </div>
+    <div className="min-h-screen bg-[#f4f9f6] flex flex-col justify-between items-center p-6 py-8 font-sans text-slate-800">
+      <div className="w-full max-w-sm my-auto space-y-5">
+        
+        {/* LOGO SUPERIOR Y SUBTÍTULO CON IMAGEN PNG */}
+        <div className="flex flex-col items-center justify-center text-center space-y-1">
+          <img 
+            src="/logo.png" 
+            alt="AulaCheck EC" 
+            className="h-14 w-auto object-contain"
+          />
+          <p className="text-xs font-semibold text-slate-600 tracking-tight">
+            Verificación guiada de afirmaciones
+          </p>
         </div>
 
-        {/* Tarjeta de Recuperación */}
-        <div className="bg-white p-8 rounded-2xl shadow-xl border border-slate-100">
+        {/* TARJETA BLANCA DE RECUPERACIÓN */}
+        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 space-y-5">
           
           {/* Mensaje de Error global */}
           {errorMsg && (
-            <div className="p-3 mb-4 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl flex items-center gap-2">
+            <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl flex items-center gap-2 animate-in fade-in">
               <AlertCircle size={16} className="flex-shrink-0" />
               <span>{errorMsg}</span>
             </div>
@@ -133,29 +134,31 @@ export default function ForgotPassword() {
           {/* PASO 1: Solicitar correo */}
           {step === 1 && (
             <div>
-              <div className="text-center mb-6">
-                <div className="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-3">
-                  <Mail size={24} />
+              <div className="text-center mb-5 space-y-1">
+                <div className="w-10 h-10 bg-emerald-50 text-emerald-700 rounded-full flex items-center justify-center mx-auto mb-1">
+                  <Mail size={20} />
                 </div>
-                <h2 className="text-xl font-bold text-slate-800">Recuperar contraseña</h2>
-                <p className="text-xs text-slate-500 mt-1">
+                <h2 className="text-lg font-bold text-slate-900 leading-tight">Recuperar contraseña</h2>
+                <p className="text-[11px] text-slate-500 font-medium">
                   Ingresa el correo asociado a tu cuenta y te enviaremos las instrucciones para restablecer tu contraseña.
                 </p>
               </div>
 
-              <form onSubmit={handleSendInstructions} className="space-y-4">
+              <form onSubmit={handleSendInstructions} className="space-y-4 text-xs">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label className="block font-bold text-slate-700 mb-1.5 text-[11px]">
                     Correo institucional <span className="text-rose-500">*</span>
                   </label>
-                  <div className="relative">
-                    <Mail className="absolute left-3 top-3 text-slate-400" size={18} />
+                  <div className="relative flex items-center">
+                    <div className="absolute left-3 text-slate-400 border-r border-slate-200 pr-2 flex items-center justify-center">
+                      <Mail size={16} />
+                    </div>
                     <input
                       type="email"
                       placeholder="ejemplo@ug.edu.ec"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600"
+                      className="w-full pl-11 pr-3 py-2.5 bg-white border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600 font-medium text-slate-800 placeholder-slate-400"
                       required
                     />
                   </div>
@@ -164,20 +167,20 @@ export default function ForgotPassword() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl shadow-md hover:shadow-lg transition-all text-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="w-full bg-[#0e7a4d] hover:bg-[#0b633e] text-white font-bold py-2.5 rounded-xl shadow-xs transition-all text-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 active:scale-98"
                 >
-                  <Send size={16} />
+                  <Send size={15} />
                   <span>{loading ? 'Verificando correo...' : 'Enviar instrucciones'}</span>
                 </button>
               </form>
 
-              <div className="mt-4 bg-blue-50/70 border border-blue-100 p-3 rounded-xl flex items-start gap-2.5 text-xs text-blue-800">
-                <HelpCircle size={18} className="text-blue-600 flex-shrink-0 mt-0.5" />
+              <div className="mt-4 bg-emerald-50/60 border border-emerald-100/80 p-3 rounded-xl flex items-start gap-2.5 text-[11px] text-slate-600">
+                <HelpCircle size={16} className="text-emerald-700 flex-shrink-0 mt-0.5" />
                 <p>Si existe una cuenta asociada al correo ingresado, se procesará la solicitud para restablecer tu contraseña.</p>
               </div>
 
-              <div className="text-center mt-6 pt-4 border-t border-slate-100">
-                <Link to="/login" className="text-xs font-semibold text-emerald-700 hover:underline flex items-center justify-center gap-1">
+              <div className="text-center mt-5 pt-3 border-t border-slate-100">
+                <Link to="/login" className="text-xs font-bold text-emerald-700 hover:underline flex items-center justify-center gap-1">
                   <ArrowLeft size={14} /> Volver al inicio de sesión
                 </Link>
               </div>
@@ -187,85 +190,89 @@ export default function ForgotPassword() {
           {/* PASO 2: Crear nueva contraseña */}
           {step === 2 && (
             <div>
-              <div className="text-center mb-6">
-                <div className="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-3">
-                  <KeyRound size={24} />
+              <div className="text-center mb-5 space-y-1">
+                <div className="w-10 h-10 bg-emerald-50 text-emerald-700 rounded-full flex items-center justify-center mx-auto mb-1">
+                  <KeyRound size={20} />
                 </div>
-                <h2 className="text-xl font-bold text-slate-800">Crear nueva contraseña</h2>
-                <p className="text-xs text-slate-500 mt-1">
+                <h2 className="text-lg font-bold text-slate-900 leading-tight">Crear nueva contraseña</h2>
+                <p className="text-[11px] text-slate-500 font-medium">
                   Ingresa tu nueva contraseña para tu cuenta en AulaCheck EC. Asegúrate de que sea segura.
                 </p>
               </div>
 
-              <form onSubmit={handleResetPassword} className="space-y-4">
+              <form onSubmit={handleResetPassword} className="space-y-4 text-xs">
                 {/* Nueva Contraseña */}
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label className="block font-bold text-slate-700 mb-1.5 text-[11px]">
                     Nueva contraseña <span className="text-rose-500">*</span>
                   </label>
-                  <div className="relative">
-                    <Lock className="absolute left-3 top-3 text-slate-400" size={18} />
+                  <div className="relative flex items-center">
+                    <div className="absolute left-3 text-slate-400 border-r border-slate-200 pr-2 flex items-center justify-center">
+                      <Lock size={16} />
+                    </div>
                     <input
                       type={showNewPassword ? 'text' : 'password'}
                       placeholder="Ingresa tu nueva contraseña"
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
-                      className="w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600"
+                      className="w-full pl-11 pr-10 py-2.5 bg-white border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600 font-medium text-slate-800 placeholder-slate-400"
                       required
                     />
                     <button
                       type="button"
                       onClick={() => setShowNewPassword(!showNewPassword)}
-                      className="absolute right-3 top-3 text-slate-400 hover:text-slate-600 cursor-pointer"
+                      className="absolute right-3 text-slate-400 hover:text-slate-600 cursor-pointer"
                     >
-                      {showNewPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                      {showNewPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                     </button>
                   </div>
                 </div>
 
                 {/* Confirmar Nueva Contraseña */}
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label className="block font-bold text-slate-700 mb-1.5 text-[11px]">
                     Confirmar nueva contraseña <span className="text-rose-500">*</span>
                   </label>
-                  <div className="relative">
-                    <Lock className="absolute left-3 top-3 text-slate-400" size={18} />
+                  <div className="relative flex items-center">
+                    <div className="absolute left-3 text-slate-400 border-r border-slate-200 pr-2 flex items-center justify-center">
+                      <Lock size={16} />
+                    </div>
                     <input
                       type={showConfirmPassword ? 'text' : 'password'}
                       placeholder="Repite tu nueva contraseña"
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
-                      className="w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600"
+                      className="w-full pl-11 pr-10 py-2.5 bg-white border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600 font-medium text-slate-800 placeholder-slate-400"
                       required
                     />
                     <button
                       type="button"
                       onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                      className="absolute right-3 top-3 text-slate-400 hover:text-slate-600 cursor-pointer"
+                      className="absolute right-3 text-slate-400 hover:text-slate-600 cursor-pointer"
                     >
-                      {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                      {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                     </button>
                   </div>
                 </div>
 
                 {/* Checklist de Seguridad */}
-                <div className="bg-emerald-50/50 p-3.5 rounded-xl border border-emerald-100 text-xs space-y-1.5">
-                  <p className="font-semibold text-emerald-900 mb-2">Tu contraseña debe contener:</p>
-                  <div className="grid grid-cols-2 gap-1.5">
-                    <span className={`flex items-center gap-1.5 ${hasMinLength ? 'text-emerald-700 font-medium' : 'text-slate-400'}`}>
-                      <Check size={14} className={hasMinLength ? 'text-emerald-600' : 'text-slate-300'} /> Mínimo 8 caracteres
+                <div className="bg-emerald-50/50 p-3 rounded-xl border border-emerald-100/80 text-[11px] space-y-1.5">
+                  <p className="font-bold text-slate-800 mb-1.5">Tu contraseña debe contener:</p>
+                  <div className="grid grid-cols-1 gap-1 text-[11px]">
+                    <span className={`flex items-center gap-1.5 ${hasMinLength ? 'text-emerald-700 font-semibold' : 'text-slate-400'}`}>
+                      <Check size={13} className={hasMinLength ? 'text-emerald-600' : 'text-slate-300'} /> Mínimo 8 caracteres
                     </span>
-                    <span className={`flex items-center gap-1.5 ${hasNumber ? 'text-emerald-700 font-medium' : 'text-slate-400'}`}>
-                      <Check size={14} className={hasNumber ? 'text-emerald-600' : 'text-slate-300'} /> Al menos un número (0-9)
+                    <span className={`flex items-center gap-1.5 ${hasNumber ? 'text-emerald-700 font-semibold' : 'text-slate-400'}`}>
+                      <Check size={13} className={hasNumber ? 'text-emerald-600' : 'text-slate-300'} /> Al menos un número (0-9)
                     </span>
-                    <span className={`flex items-center gap-1.5 ${hasUppercase ? 'text-emerald-700 font-medium' : 'text-slate-400'}`}>
-                      <Check size={14} className={hasUppercase ? 'text-emerald-600' : 'text-slate-300'} /> Al menos una mayúscula (A-Z)
+                    <span className={`flex items-center gap-1.5 ${hasUppercase ? 'text-emerald-700 font-semibold' : 'text-slate-400'}`}>
+                      <Check size={13} className={hasUppercase ? 'text-emerald-600' : 'text-slate-300'} /> Al menos una mayúscula (A-Z)
                     </span>
-                    <span className={`flex items-center gap-1.5 ${hasSpecialChar ? 'text-emerald-700 font-medium' : 'text-slate-400'}`}>
-                      <Check size={14} className={hasSpecialChar ? 'text-emerald-600' : 'text-slate-300'} /> Un carácter especial (!@#$%^&*)
+                    <span className={`flex items-center gap-1.5 ${hasLowercase ? 'text-emerald-700 font-semibold' : 'text-slate-400'}`}>
+                      <Check size={13} className={hasLowercase ? 'text-emerald-600' : 'text-slate-300'} /> Al menos una minúscula (a-z)
                     </span>
-                    <span className={`flex items-center gap-1.5 ${hasLowercase ? 'text-emerald-700 font-medium' : 'text-slate-400'}`}>
-                      <Check size={14} className={hasLowercase ? 'text-emerald-600' : 'text-slate-300'} /> Al menos una minúscula (a-z)
+                    <span className={`flex items-center gap-1.5 ${hasSpecialChar ? 'text-emerald-700 font-semibold' : 'text-slate-400'}`}>
+                      <Check size={13} className={hasSpecialChar ? 'text-emerald-600' : 'text-slate-300'} /> Un carácter especial (!@#$%^&*)
                     </span>
                   </div>
                 </div>
@@ -273,14 +280,14 @@ export default function ForgotPassword() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl shadow-md hover:shadow-lg transition-all text-sm cursor-pointer disabled:opacity-50"
+                  className="w-full bg-[#0e7a4d] hover:bg-[#0b633e] text-white font-bold py-2.5 rounded-xl shadow-xs transition-all text-xs cursor-pointer disabled:opacity-50 active:scale-98"
                 >
-                  {loading ? 'Guardando en MongoDB...' : 'Actualizar contraseña'}
+                  {loading ? 'Actualizando...' : 'Actualizar contraseña'}
                 </button>
               </form>
 
-              <div className="text-center mt-6 pt-4 border-t border-slate-100">
-                <Link to="/login" className="text-xs font-semibold text-emerald-700 hover:underline flex items-center justify-center gap-1">
+              <div className="text-center mt-5 pt-3 border-t border-slate-100">
+                <Link to="/login" className="text-xs font-bold text-emerald-700 hover:underline flex items-center justify-center gap-1">
                   <ArrowLeft size={14} /> Volver al inicio de sesión
                 </Link>
               </div>
@@ -290,14 +297,16 @@ export default function ForgotPassword() {
         </div>
 
         {/* Aviso de Ayuda */}
-        <div className="mt-4 bg-slate-50 p-3 rounded-xl border border-slate-100 flex items-start gap-2 text-xs text-slate-600">
-          <HelpCircle size={18} className="text-emerald-600 flex-shrink-0 mt-0.5" />
-          <p>¿Necesitas ayuda? Si sigues teniendo problemas para acceder a tu cuenta, comunícate con tu docente o administrador del sistema.</p>
+        <div className="p-3.5 bg-emerald-50/60 border border-emerald-100/80 rounded-2xl flex items-start gap-3 text-slate-600">
+          <HelpCircle size={16} className="text-emerald-700 flex-shrink-0 mt-0.5" />
+          <p className="text-[11px] leading-relaxed text-slate-500 font-medium">
+            ¿Necesitas ayuda? Si sigues teniendo problemas para acceder a tu cuenta, comunícate con tu docente o administrador del sistema.
+          </p>
         </div>
       </div>
 
       {/* Footer Inferior */}
-      <footer className="flex gap-8 text-xs text-slate-400 font-medium">
+      <footer className="flex gap-6 text-[11px] text-slate-400 font-medium pt-4">
         <span>🔒 Seguro</span>
         <span>🔑 Privado</span>
         <span>🎓 Educativo</span>
